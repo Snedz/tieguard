@@ -1,0 +1,59 @@
+1
+00:00:00,000 --> 00:00:08,000
+Problem: the last step of an experiment is still manual.
+
+2
+00:00:08,000 --> 00:00:17,000
+TieGuard closes the experiment loop with a human gate, and refuses to ship ties or broken splits.
+
+3
+00:00:17,000 --> 00:00:30,000
+The experiment: 3-field vs 6-field signup, assigned by Flagsmith, metric signup_submit.
+
+4
+00:00:30,000 --> 00:00:42,000
+Official Flagsmith results for the run.
+
+5
+00:00:42,000 --> 00:00:48,000
+Gated create, then results.
+
+6
+00:00:48,000 --> 00:01:01,000
+Promote with a human token, then read-back.
+
+7
+00:01:01,000 --> 00:01:08,000
+Default flipped, seen in the Flagsmith UI.
+
+8
+00:01:08,000 --> 00:01:15,000
+Pre-registration gate refuses a sloppy plan.
+
+9
+00:01:15,000 --> 00:01:25,000
+A tie writes nothing, even with the token.
+
+10
+00:01:25,000 --> 00:01:36,000
+The lift looks real, but the split is off.
+
+11
+00:01:36,000 --> 00:01:50,000
+Sample-ratio mismatch vetoes the promote.
+
+12
+00:01:50,000 --> 00:02:02,000
+MCP: read-only proposals.
+
+13
+00:02:02,000 --> 00:02:09,000
+Official Flagsmith CLI transport.
+
+14
+00:02:09,000 --> 00:02:19,000
+Check it yourself. Honest limits.
+
+15
+00:02:19,000 --> 00:02:25,000
+TieGuard.

@@ -1,0 +1,4 @@
+sloppy plan: REFUSED
+  - metric_event must be pre-registered (named) before any traffic.
+  - identifier_prefix must be stable across requests for the same visitor, not uuid-per-request.
+pre-registered plan: ready for traffic

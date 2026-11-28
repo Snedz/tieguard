@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Acme — create your account</title>
+<style>
+ :root{font-family:system-ui,Segoe UI,Helvetica,Arial,sans-serif;color:#0f172a}
+ body{margin:0;background:#f1f5f9;display:flex;justify-content:center;padding:48px 16px}
+ .card{background:#fff;border-radius:14px;box-shadow:0 8px 30px #0f172a1a;padding:32px;width:420px}
+ h1{font-size:24px;margin:0 0 4px} p.sub{margin:0 0 20px;color:#475569}
+ label{display:block;font-size:13px;font-weight:600;margin:12px 0 4px}
+ input,select{width:100%;box-sizing:border-box;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px}
+ button{margin-top:22px;width:100%;padding:12px;border:0;border-radius:8px;background:#6d28d9;color:#fff;font-size:16px;font-weight:700;cursor:pointer}
+ .badge{margin-top:18px;font-size:12px;color:#64748b;text-align:center;font-family:ui-monospace,monospace}
+ .done{text-align:center;padding:30px 0;font-size:18px}
+</style></head><body>
+<div class="card" id="card">
+ <h1>Create your Acme account</h1><p class="sub">Free for 14 days. No card needed.</p>
+ <form id="f" autocomplete="off"><div id="fields"></div><button id="go" type="submit">Create account</button></form>
+ <div class="badge" id="badge">loading variant from Flagsmith…</div>
+</div>
+<script>
+const FIELDS={name:["Full name","text"],email:["Work email","email"],password:["Password","password"],company:["Company","text"],role:["Your role","text"],size:["Team size","text"]};
+const uid=new URLSearchParams(location.search).get("uid")||("anon-"+Math.random().toString(36).slice(2,10));
+(async()=>{
+ const r=await (await fetch("/api/variant?uid="+encodeURIComponent(uid))).json();
+ const keys=r.fields; const box=document.getElementById("fields");
+ box.innerHTML=keys.map(k=>`<label for="${k}">${FIELDS[k][0]}</label><input id="${k}" name="${k}" type="${FIELDS[k][1]}">`).join("");
+ document.getElementById("badge").textContent=`flag "${r.feature}" = ${r.value}  ·  ${keys.length} fields  ·  assigned by Flagsmith`;
+ document.getElementById("f").addEventListener("submit",async e=>{e.preventDefault();
+   await fetch("/api/signup",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({uid})});
+   document.getElementById("card").innerHTML='<div class="done">Welcome aboard ✓<br><small>(demo: nothing was stored)</small></div>';});
+})();
+</script></body></html>

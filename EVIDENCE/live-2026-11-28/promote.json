@@ -1,0 +1,198 @@
+{
+  "scenario": "promote",
+  "started": "2026-11-28 14:12:22 EST",
+  "transport": "flagsmith CLI v2 (flagsmith api ...)",
+  "pre_registration": {
+    "hypothesis": "A 3-field signup form gets more people to submit than the 6-field form",
+    "metric_event": "signup_submit",
+    "stable_identifier_prefix": "synth-",
+    "versions": {
+      "control": "six_field (6 fields)",
+      "variant_b": "three_field (3 fields)"
+    },
+    "planned_split": "50/50 (Flagsmith multivariate allocation)",
+    "planned_visitors": 1500,
+    "min_exposures_per_arm": 500,
+    "win_threshold": 0.95,
+    "declared_true_rates": {
+      "control": 0.1,
+      "variant_b": 0.16
+    },
+    "seed": 1128
+  },
+  "steps": [
+    {
+      "step": "author (dry run, no token)",
+      "all_steps_dry_run": true,
+      "step_names": [
+        "ensure_warehouse",
+        "create_feature",
+        "create_metric",
+        "create_experiment",
+        "start_experiment"
+      ]
+    },
+    {
+      "step": "author (create token supplied by the operator)",
+      "experiment_id": 19,
+      "steps": [
+        {
+          "step": "ensure_warehouse",
+          "dry_run": false
+        },
+        {
+          "step": "create_feature",
+          "dry_run": false
+        },
+        {
+          "step": "create_metric",
+          "dry_run": false
+        },
+        {
+          "step": "create_experiment",
+          "dry_run": false
+        },
+        {
+          "step": "start_experiment",
+          "dry_run": false
+        }
+      ]
+    },
+    {
+      "step": "synthetic visitors (labelled, not real users)",
+      "simulation": {
+        "visitors": 1500,
+        "seed": 1128,
+        "declared_true_rates": {
+          "control": 0.1,
+          "variant_b": 0.16
+        },
+        "traffic_label": "synthetic_test_traffic",
+        "not_real_users": true,
+        "seconds": 20.4,
+        "control": {
+          "assigned_by_flagsmith": 754,
+          "converted_in_simulation": 66
+        },
+        "variant_b": {
+          "assigned_by_flagsmith": 746,
+          "converted_in_simulation": 98
+        }
+      },
+      "app_counters": {
+        "variant_requests": 1500,
+        "exposures_sent": 1500,
+        "exposures_dropped_by_bug": 0,
+        "metric_sent": 164,
+        "errors": 0
+      }
+    },
+    {
+      "step": "official results + guard checks + proposal (dry run)",
+      "stats_count": 2,
+      "proposal": {
+        "winning_key": "variant_b",
+        "control_key": "control",
+        "win_probability": 0.9966,
+        "recommended_action": "promote_winner_as_default",
+        "next_variant_key": "variant_b",
+        "detail": {
+          "control": {
+            "key": "control",
+            "conversions": 66,
+            "exposures": 754
+          },
+          "leader": {
+            "key": "variant_b",
+            "conversions": 98,
+            "exposures": 746
+          },
+          "sample_ok": true,
+          "win_threshold": 0.95
+        }
+      },
+      "rollout": {
+        "dry_run": true,
+        "action": "flag_update",
+        "payload": {
+          "feature_key": "signup_form_v5",
+          "action": "promote_winner_as_default",
+          "set_default_variation": "variant_b",
+          "win_probability": 0.9966
+        }
+      },
+      "preregister_gate": {
+        "ok": true,
+        "missing": []
+      },
+      "doctor": [],
+      "results_meta": {
+        "as_of": "2026-11-28T19:12:44.449645Z",
+        "refresh_requested_at": "2026-11-28T19:12:44.432729Z",
+        "fresh": true,
+        "flagsmith_srm_p_value": null,
+        "flagsmith_chance_to_win": {
+          "variant_b": 0.9865771759673552
+        },
+        "refresh_http_status": 202
+      }
+    },
+    {
+      "step": "human approval (rollout token) -> apply or refuse",
+      "rollout_token_supplied": true,
+      "proposal": {
+        "winning_key": "variant_b",
+        "control_key": "control",
+        "win_probability": 0.9966,
+        "recommended_action": "promote_winner_as_default",
+        "next_variant_key": "variant_b",
+        "detail": {
+          "control": {
+            "key": "control",
+            "conversions": 66,
+            "exposures": 754
+          },
+          "leader": {
+            "key": "variant_b",
+            "conversions": 98,
+            "exposures": 746
+          },
+          "sample_ok": true,
+          "win_threshold": 0.95
+        }
+      },
+      "rollout": {
+        "dry_run": false,
+        "result": {
+          "applied": true,
+          "action": "promote_winner_as_default",
+          "feature_id": 19,
+          "feature_state_id": 37,
+          "variant_key": "variant_b",
+          "before_value": "six_field",
+          "after_value": "three_field",
+          "after_mv": [
+            {
+              "multivariate_feature_option": 19,
+              "percentage_allocation": 100.0,
+              "id": 37
+            }
+          ]
+        }
+      },
+      "doctor": []
+    }
+  ],
+  "read_back": {
+    "default_before": "six_field",
+    "default_after": "three_field",
+    "changed": true
+  },
+  "decision": {
+    "action": "promote_winner_as_default",
+    "win_probability": 0.9966,
+    "guard_errors": [],
+    "flag_written": true
+  },
+  "finished": "2026-11-28 14:12:47 EST"
+}

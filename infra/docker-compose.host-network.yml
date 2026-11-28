@@ -1,0 +1,76 @@
+# Flagsmith OSS on host networking — workaround when bridge DNS/TCP to `postgres:5432` is blocked.
+# Usage:
+#   docker compose -f docker-compose.host-network.yml up -d
+# Postgres binds 127.0.0.1:5432 on the host; Flagsmith uses localhost in DATABASE_URL.
+
+x-flagsmith-env: &flagsmith-env
+  DATABASE_URL: postgresql://postgres:password@127.0.0.1:5432/flagsmith
+  USE_POSTGRES_FOR_ANALYTICS: "true"
+  ENVIRONMENT: production
+  DJANGO_ALLOWED_HOSTS: "*"
+  FLAGSMITH_DOMAIN: localhost:8000
+  DJANGO_SECRET_KEY: change-me-local-only
+  WAREHOUSE_CREDENTIALS_SECRET: change-me-local-only
+  TASK_RUN_METHOD: TASK_PROCESSOR
+  PROMETHEUS_ENABLED: "true"
+  EXPERIMENTATION_ENABLED: "true"
+
+volumes:
+  pgdata_host:
+
+services:
+  postgres:
+    image: postgres:15.5-alpine
+    network_mode: host
+    environment:
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: flagsmith
+    command:
+      - postgres
+      - -c
+      - listen_addresses=127.0.0.1
+      - -c
+      - port=5432
+    volumes:
+      - pgdata_host:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -d flagsmith -U postgres"]
+      interval: 2s
+      timeout: 2s
+      retries: 25
+      start_period: 15s
+
+  migrate-db:
+    image: docker.flagsmith.com/flagsmith/flagsmith:2.291.0
+    network_mode: host
+    command: ["migrate"]
+    environment:
+      <<: *flagsmith-env
+    healthcheck:
+      disable: true
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  flagsmith:
+    image: docker.flagsmith.com/flagsmith/flagsmith:2.291.0
+    network_mode: host
+    command: ["serve"]
+    environment:
+      <<: *flagsmith-env
+    depends_on:
+      migrate-db:
+        condition: service_completed_successfully
+
+  flagsmith-task-processor:
+    image: docker.flagsmith.com/flagsmith/flagsmith:2.291.0
+    network_mode: host
+    environment:
+      <<: *flagsmith-env
+      # Host network would otherwise collide with flagsmith on :8000 and :9100.
+      GUNICORN_CMD_ARGS: "--bind 0.0.0.0:8001"
+      PROMETHEUS_ENABLED: "false"
+    depends_on:
+      migrate-db:
+        condition: service_completed_successfully
+    command: ["run-task-processor"]
